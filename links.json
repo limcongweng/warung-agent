@@ -1,0 +1,1 @@
+{"_note":"Publisher-owned peer-network link bindings. Empty by default: no peer is bound until the publisher adds one here, or a visitor supplies a peer URL in the page and approves contact. Example binding: { \"warung_agent\": { \"supplier\": \"https://peer.example/agents/supplier_network\" } }","networks":{"warung_agent":{}},"version":1}

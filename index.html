@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WarungAgent — an Open Agentic Website for Indonesian Small Sellers</title>
+<meta name="description" content="WarungAgent is an open agentic website (Worldwide Agentic Web MVP Profile 0.3): a portable agent network that helps Indonesian warung owners with pricing, stock, promo copy, and bookkeeping, running entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+<link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">Open Agentic Web · MVP Profile 0.3 · runs 100% in your browser</p>
+  <h1>🏪 WarungAgent</h1>
+  <p class="tagline">An agent network for Indonesia's millions of <em>warung</em> — the small neighborhood shops
+  that run on thin margins, WhatsApp promos, and memory. Ask about pricing, stock, promotions, or the books.
+  The front agent delegates to specialist agents, grounded in this site's published shop data.</p>
+  <p id="runtime-status" class="status">Loading agent-manifest.json and the network definition…</p>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="ask-h">
+    <h2 id="ask-h">Ask WarungAgent</h2>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div class="samples">
+      <button class="sample" type="button">What price should I set for Indomie Goreng if my cost is Rp2,800?</button>
+      <button class="sample" type="button">Which items are running low in stock?</button>
+      <button class="sample" type="button">Write a WhatsApp promo caption for kopi sachet, diskon 10%</button>
+      <button class="sample" type="button">Berapa omzet dan laba minggu ini?</button>
+      <button class="sample" type="button">Check stock, then suggest a promo for the item with the most stock.</button>
+    </div>
+    <form id="ask-form" class="ask-form">
+      <input id="ask-input" type="text" autocomplete="off"
+             placeholder="Ask in English or Bahasa Indonesia… e.g. harga jual beras kalau kulakan Rp13.500?">
+      <button type="submit">Send</button>
+    </form>
+    <details class="byok">
+      <summary>⚙ AI model settings (bring your own key — optional)</summary>
+      <p>The built-in runtime answers from grounded site data with no key and no server.
+      If you prefer an LLM, point WarungAgent at any OpenAI-compatible router that allows
+      browser (CORS) calls. Your key stays in this tab and is sent <strong>only</strong> to
+      the router you choose — never to this site or to any peer agent site.</p>
+      <label><input type="checkbox" id="byok-toggle"> Use my LLM instead of the built-in runtime</label>
+      <label>Provider URL <input id="byok-url" type="url" placeholder="https://api.openai.com/v1"></label>
+      <label>Model <input id="byok-model" type="text" placeholder="gpt-5.2"></label>
+      <label>API key <input id="byok-key" type="password" autocomplete="off" placeholder="••••••••"></label>
+      <div class="row">
+        <button id="byok-save" type="button">Save for this tab</button>
+        <button id="byok-delete" type="button">Delete setup</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="trace-h">
+    <h2 id="trace-h">Agent trace <span class="hint">(observable execution — who called whom)</span></h2>
+    <ol id="trace" class="trace"><li>Ask a question to see the front agent delegate.</li></ol>
+  </section>
+
+  <section aria-labelledby="agents-h">
+    <h2 id="agents-h">The agent network</h2>
+    <p>Published as data only in <a href="warung_agent.network.json"><code>warung_agent.network.json</code></a>
+    (Neuro SAN data model, JSON serialization), indexed by
+    <a href="agent-manifest.json"><code>agent-manifest.json</code></a>. Any conforming browser runtime can load and run it.</p>
+    <div id="agent-cards" class="cards"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="catalog-h">
+    <h2 id="catalog-h">Grounded shop data — Warung Berkah (sample)</h2>
+    <p>Agents may only use numbers from this published catalog and ledger (<a href="data.json"><code>data.json</code></a>).
+    Sample data for demonstration, not live market prices.</p>
+    <table>
+      <thead><tr><th>Product</th><th>Cost (kulakan)</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead>
+      <tbody id="catalog-body"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-labelledby="peer-h">
+    <h2 id="peer-h">Connect to another agentic website (peer links)</h2>
+    <p>Per the spec, one agent site can load another site's published network and run it in the
+    caller's browser — but only with your consent, and private context (<code>sly_data</code>) is
+    deny-by-default across sites. Paste a peer network URL (its last path segment is the network name);
+    WarungAgent will show you the origin, ask permission, then fetch and validate that site's
+    <code>agent-manifest.json</code>. Your BYOK key is never sent to the peer.</p>
+    <div class="row">
+      <input id="peer-url" type="url" placeholder="https://peer.example/agents/supplier_network">
+      <button id="peer-load" type="button">Request consent &amp; load peer</button>
+    </div>
+    <p id="peer-result" class="status" aria-live="polite">No peer contacted. Peer policy: consent-required; bindings live in <a href="links.json"><code>links.json</code></a>.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="how-h">
+    <h2 id="how-h">How this site conforms</h2>
+    <ul>
+      <li><strong>Portable network:</strong> data-only Neuro SAN-model definition, no includes or substitutions.</li>
+      <li><strong>Browser execution:</strong> <code>runtime.js</code> validates the graph, routes front → specialists, calls registered site actions, bounds execution, and shows a trace.</li>
+      <li><strong>Pluggable inference:</strong> built-in grounded runtime by default; optional BYOK to a visitor-chosen router.</li>
+      <li><strong>Web publication:</strong> <code>agent-manifest.json</code> + network definition + <code>links.json</code>, fetchable cross-origin when hosted with CORS.</li>
+      <li><strong>Trust boundary:</strong> consent before peer contact, fail-closed validation, <code>sly_data</code> deny-by-default, key never leaves the tab except to your router.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>WarungAgent — an original prototype for the Open Agentic Web Challenge. Sample shop data is illustrative.
+  Built as plain HTML/CSS/JS; no build step, no server, no tracking.</p>
+</footer>
+<script src="runtime.js"></script>
+</body>
+</html>
